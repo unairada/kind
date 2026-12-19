@@ -34,19 +34,41 @@ docker network inspect kind --format '{{json .IPAM.Config}}'
 
 If your subnet differs, update the pool range and rerun the bootstrap. The pool does not reserve those addresses in Docker. To avoid collisions, configure the bridge so Docker allocates container IPs from a separate range.
 
-## Deploy your first application
+## Shared HTTPS access
 
-Deploy a backend and its Service, then create a GatewayClass, a Gateway named `eg`, and an HTTPRoute that points to the backend Service. Use the sample application in the [Envoy Gateway quickstart](https://gateway.envoyproxy.io/v1.10/tasks/quickstart/).
+Follow the [Gateway API setup](gateway-api-setup/README.md) after bootstrap. The worker maps `127.0.0.1:443` to Envoy NodePort `31443` on newly created clusters. Reusing an existing cluster leaves its Docker port mappings unchanged.
 
-The IP pool and [L2 announcement policy](cilium-config/l2-announcement-policy.yaml) both select Services generated for a Gateway named `eg`. If you use a different name, update both selectors.
+The shared Gateway must keep the name `eg` to match the [IP pool](cilium-config/lb-ippools.yaml) and [L2 announcement policy](cilium-config/l2-announcement-policy.yaml). The Envoy Service uses `externalTrafficPolicy: Cluster` so the worker can forward traffic to an Envoy Pod on either node.
 
-Attach an `EnvoyProxy` to the Gateway and set `spec.provider.kubernetes.envoyService.externalTrafficPolicy` to `Cluster`. The announcement policy selects worker nodes, and `Cluster` lets the announcing node forward requests to Envoy pods on other nodes. [EnvoyProxy configuration](https://gateway.envoyproxy.io/v1.10/tasks/operations/customize-envoyproxy/) · [Cilium L2 announcements](https://docs.cilium.io/en/stable/network/l2-announcements/)
-
-Once the Gateway is programmed, look for an external IP on its generated Service.
+To test the generated Service directly, use the [Envoy Gateway quickstart](https://gateway.envoyproxy.io/v1.10/tasks/quickstart/) and check its external IP from the Docker bridge. On an existing cluster without the port mapping, forward the Envoy Service port and use the hostname from the HTTPRoute.
 
 ```sh
 kubectl --context kind-gitops-lab -n envoy-gateway-system get svc \
   -l gateway.envoyproxy.io/owning-gateway-name=eg
 ```
 
-Test the external IP from a client on the Docker bridge. For macOS access, use [port forwarding to the generated Envoy Service](https://gateway.envoyproxy.io/v1.10/tasks/quickstart/#testing-the-configuration). Send the hostname from your HTTPRoute in the request.
+## Manual monitoring lab
+
+Follow the [manual Prometheus and Grafana installation](prometheus-manual/README.md) on a running cluster. The lab ends with a provisioned Grafana dashboard. It works without a Gateway.
+
+The manual exercise verifies kubelet serving certificates against the Kubernetes cluster CA. For routine local Helm installs, we skip that verification to avoid managing per-node certificate requests on a disposable cluster. HTTPS stays enabled. This choice affects only Prometheus scrapes of kubelets.
+
+## TODO
+
+### Shared HTTPS access
+
+- [ ] Verify the shared GatewayClass, wildcard Gateway and Cilium address on a fresh cluster. Test localhost port 443 without port forwarding.
+- [ ] Document browser trust for the new lab CA and removal of the old Grafana trust entry.
+- [ ] Create a Service for `nginx-demo`. Add an HTTPRoute in each application namespace for Grafana and nginx. Reuse the listener for Argo CD and, if needed, Prometheus with appropriate access controls.
+
+### Helm installation
+
+- [ ] Add an optional verified kubelet mode to [up.sh](bootstrap/up.sh). Keep it off by default for local Helm installs. Coordinate the mode with the Helm setting `kubelet.serviceMonitor.tlsConfig.insecureSkipVerify` (true locally, false in verified mode). Validate node identities and IPs before approving requests, cover renewal and enable API server verification only after both kubelets pass verification.
+- [ ] Recreate the cluster with the default local settings. Install `kube-prometheus-stack` using the [draft values](prometheus-manual/helm/values.yaml). Keep kube-proxy monitoring disabled because Cilium replaces it.
+- [ ] Compare chart-generated resources with the manual lab. Check ServiceMonitor and rule selectors, control-plane targets, alert delivery, dashboard queries and Grafana HTTPS. Decide which data needs persistent storage.
+
+### Argo CD installation
+
+- [ ] Install Argo CD on a clean lab cluster and expose its UI through the shared Gateway.
+- [ ] Add a monitoring Application to the repository's Argo CD directory. Pin the chart version, keep values in Git and configure automatic sync. Define how to install and upgrade the CRDs.
+- [ ] Verify a fresh deployment and a Git-driven configuration change, including target health and HTTPS access.
