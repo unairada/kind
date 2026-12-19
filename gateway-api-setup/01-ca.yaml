@@ -1,0 +1,32 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: selfsigned
+  namespace: gateway-system
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: kind-lab-ca
+  namespace: gateway-system
+spec:
+  isCA: true
+  commonName: Kind HTTPS Lab CA
+  secretName: kind-lab-ca
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: selfsigned
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: kind-lab-ca
+  namespace: gateway-system
+spec:
+  ca:
+    secretName: kind-lab-ca
