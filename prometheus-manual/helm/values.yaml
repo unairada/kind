@@ -1,0 +1,15 @@
+# Cilium replaces kube-proxy in this cluster.
+kubeProxy:
+  enabled: false
+
+# Disposable Kind lab only. HTTPS remains enabled but the kubelet identity is unchecked.
+# Set false after provisioning CA-signed serving certificates with node IP SANs.
+kubelet:
+  serviceMonitor:
+    tlsConfig:
+      insecureSkipVerify: true
+
+grafana:
+  fullnameOverride: grafana
+  service:
+    port: 80

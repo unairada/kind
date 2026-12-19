@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab-test
+  namespace: monitoring
+spec:
+  groups:
+    - name: lab
+      rules:
+        - alert: LabTest
+          expr: vector(1)
+          labels:
+            severity: test
+          annotations:
+            summary: Prometheus can send alerts to Alertmanager
