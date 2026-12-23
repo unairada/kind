@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd-system
+resources:
+  - k8s-resources/namespace.yaml        # labelled kind.localhost/https=true
+  # - k8s-resources/argocd-httproute.yaml
+helmCharts:
+  - name: argo-cd
+    repo: https://argoproj.github.io/argo-helm
+    version: 10.20.12
+    releaseName: argocd
+    namespace: argocd-system
+    includeCRDs: true
+    valuesFile: chart-values/values.yaml

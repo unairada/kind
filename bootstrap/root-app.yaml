@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app-of-apps
+  namespace: argocd-system
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/unairada/argocd-apps.git
+    targetRevision: HEAD
+    path: ./apps
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    # - SkipDryRunOnMissingResource=true

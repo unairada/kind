@@ -1,0 +1,39 @@
+kubeProxy:
+  enabled: false                     # Cilium replaces kube-proxy
+
+kubelet:
+  serviceMonitor:
+    tlsConfig:
+      insecureSkipVerify: true       # kubelet serving certificate is self-signed in kind
+
+prometheus:
+  prometheusSpec:
+    externalUrl: https://prometheus.kind.localhost
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+  route:
+    main:
+      enabled: true
+      hostnames: [prometheus.kind.localhost]
+      parentRefs: [{name: eg, namespace: gateway-system, sectionName: https}]
+
+alertmanager:
+  alertmanagerSpec:
+    externalUrl: https://alertmanager.kind.localhost
+  route:
+    main:
+      enabled: true
+      hostnames: [alertmanager.kind.localhost]
+      parentRefs: [{name: eg, namespace: gateway-system, sectionName: https}]
+
+grafana:
+  adminPassword: admin
+  grafana.ini:
+    server:
+      root_url: https://grafana.kind.localhost
+  route:
+    main:
+      enabled: true
+      hostnames: [grafana.kind.localhost]
+      parentRefs: [{name: eg, namespace: gateway-system, sectionName: https}]

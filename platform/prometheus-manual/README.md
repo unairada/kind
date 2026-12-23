@@ -1,11 +1,11 @@
 # Install Prometheus and Grafana by hand on Kind
 
-Start with the [two-node lab](../README.md#start-the-cluster). Finish with nine healthy scrape targets, a test alert in Alertmanager and a Grafana dashboard. Use a fresh cluster without another Prometheus installation. This lab uses temporary storage. Replacing a Pod can lose its local history or UI changes.
+Start with the [two-node lab](../../README.md#start-the-cluster). Finish with nine healthy scrape targets, a test alert in Alertmanager and a Grafana dashboard. Use a fresh cluster without another Prometheus installation. This lab uses temporary storage. Replacing a Pod can lose its local history or UI changes.
 
 Run the commands in order from the same shell at the repository root. Use Docker, kubectl, curl, jq, OpenSSL and a Unix shell. Check the context before changing anything. The TLS exercise also runs commands directly inside the two Kind containers.
 
 ```sh
-cd prometheus-manual
+cd platform/prometheus-manual
 kubectl config current-context
 kubectl get nodes -o wide
 ```
@@ -164,7 +164,7 @@ kubectl -n default scale deployment nginx-demo --replicas=2
 
 **The manual exercise verifies kubelet certificates.** Both HTTPS paths in the [kubelet ServiceMonitor](07-kubernetes/shared-ca/01-kubelet.yaml) use `insecureSkipVerify: false`. Steps 7a through 7c prepare both nodes for that check. Step 7d separately configures the API server.
 
-For future disposable Kind clusters, the [local Helm values](helm/values.yaml) use `insecureSkipVerify: true` for kubelet scrapes. Skip this certificate exercise when following that Helm path. HTTPS still encrypts traffic, but an impersonated endpoint could receive the Prometheus token or return false metrics. This exception applies only to local kubelet scraping. It does not change browser HTTPS or the API server's trust settings.
+For future disposable Kind clusters, the [kube-prometheus-stack values](../kube-prometheus-stack/values.yaml) use `insecureSkipVerify: true` for kubelet scrapes. Skip this certificate exercise when following that Helm path. HTTPS still encrypts traffic, but an impersonated endpoint could receive the Prometheus token or return false metrics. This exception applies only to local kubelet scraping. It does not change browser HTTPS or the API server's trust settings.
 
 The default lab's kubelets use locally issued serving certificates with DNS names only. Prometheus discovers node IPs. Each certificate needs a trusted issuer **and** a matching IP in its subject alternative names (SANs). A shared certificate authority (CA) lets one ServiceMonitor verify both nodes.
 

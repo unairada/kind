@@ -55,7 +55,9 @@ helm upgrade --install cilium cilium \
     --set kubeProxyReplacement=true \
     --set l2announcements.enabled=true \
     --set-string k8sServiceHost="$api_host" \
-    --set k8sServicePort=6443
+    --set k8sServicePort=6443 \
+    --set prometheus.enabled=true \
+    --set operator.prometheus.enabled=true \
 
 kubectl --context "$context" --namespace kube-system rollout status daemonset/cilium --timeout=120s
 kubectl --context "$context" --namespace kube-system rollout status deployment/cilium-operator --timeout=120s
@@ -66,19 +68,34 @@ kubectl --context "$context" wait --for=create --for=condition=Established --tim
     crd/ciliumloadbalancerippools.cilium.io crd/ciliuml2announcementpolicies.cilium.io
 kubectl --context "$context" apply -f "$cilium_config_dir"
 
-echo "Installing Envoy Gateway CRDs..."
-helm template eg oci://docker.io/envoyproxy/gateway-crds-helm \
-    --version "$envoy_helm_chart_version" \
-    --set crds.gatewayAPI.enabled=true \
-    --set crds.gatewayAPI.channel=standard \
-    --set crds.envoyGateway.enabled=true \
-    | kubectl --context "$context" apply --server-side -f -
+# echo "Installing Envoy Gateway CRDs..."
+# helm template eg oci://docker.io/envoyproxy/gateway-crds-helm \
+#     --version "$envoy_helm_chart_version" \
+#     --set crds.gatewayAPI.enabled=true \
+#     --set crds.gatewayAPI.channel=standard \
+#     --set crds.envoyGateway.enabled=true \
+#     | kubectl --context "$context" apply --server-side -f -
 
-echo "Installing Envoy Gateway..."
-helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm \
-    --version "$envoy_helm_chart_version" \
-    --kube-context "$context" \
-    --namespace envoy-gateway-system \
-    --create-namespace \
-    --set crds.enabled=false \
-    --wait --timeout 5m
+# echo "Installing Envoy Gateway..."
+# helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm \
+#     --version "$envoy_helm_chart_version" \
+#     --kube-context "$context" \
+#     --namespace envoy-gateway-system \
+#     --create-namespace \
+#     --set crds.enabled=false \
+#     --wait --timeout 5m
+
+echo "Installing ArgoCD..."
+# --enable-helm because kustomize needs it to render a helm chart
+# --server-side because the argocd manifests are too big for client-side.
+kustomize build --enable-helm "$repo_dir/bootstrap/argocd" | kubectl --context "$context" apply --server-side -f -
+
+kubectl --context "$context" wait --for=create --for=condition=Established --timeout=120s \
+    crd/applications.argoproj.io
+kubectl --context "$context" --namespace argocd-system rollout status statefulset/argocd-application-controller --timeout=120s
+
+echo "Deploying Root Application of the App-of-Apps pattern"
+
+kubectl --context "$context" apply -f "$repo_dir/bootstrap/root-app.yaml"
+
+echo "Root Application deployed!"

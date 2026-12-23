@@ -1,8 +1,7 @@
 apiVersion: cert-manager.io/v1
-kind: Issuer
+kind: ClusterIssuer
 metadata:
   name: selfsigned
-  namespace: gateway-system
 spec:
   selfSigned: {}
 ---
@@ -10,7 +9,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: kind-lab-ca
-  namespace: gateway-system
+  namespace: cert-manager        # ClusterIssuers read their Secret from here
 spec:
   isCA: true
   commonName: Kind HTTPS Lab CA
@@ -20,13 +19,12 @@ spec:
     size: 256
   issuerRef:
     name: selfsigned
-    kind: Issuer
+    kind: ClusterIssuer
 ---
 apiVersion: cert-manager.io/v1
-kind: Issuer
+kind: ClusterIssuer
 metadata:
   name: kind-lab-ca
-  namespace: gateway-system
 spec:
   ca:
     secretName: kind-lab-ca

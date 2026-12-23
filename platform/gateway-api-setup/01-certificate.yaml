@@ -11,4 +11,4 @@ spec:
   renewBefore: 168h
   issuerRef:
     name: kind-lab-ca
-    kind: Issuer
+    kind: ClusterIssuer

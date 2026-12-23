@@ -1,1 +1,3 @@
 /.kubeconfig
+bootstrap/argocd/charts/
+.scratch

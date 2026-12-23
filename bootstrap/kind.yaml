@@ -5,6 +5,25 @@ networking:
   kubeProxyMode: "none"
 nodes:
   - role: control-plane
+    ## Enable control plane component monitoring by binding the controllerManager, the scheduler and the etcd to 0.0.0.0
+    kubeadmConfigPatches:
+      - |
+        kind: ClusterConfiguration
+        controllerManager:
+          extraArgs:
+            - name: enable-hostpath-provisioner
+              value: "true"
+            - name: bind-address
+              value: 0.0.0.0
+        scheduler:
+          extraArgs:
+            - name: bind-address
+              value: 0.0.0.0
+        etcd:
+          local:
+            extraArgs:
+              - name: listen-metrics-urls
+                value: http://0.0.0.0:2381
     # image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
   - role: worker
     extraPortMappings:
