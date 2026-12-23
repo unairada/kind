@@ -64,6 +64,7 @@ kubectl --context "$context" --namespace kube-system rollout status deployment/c
 kubectl --context "$context" wait --for=condition=Ready nodes --all --timeout=120s
 kubectl --context "$context" --namespace kube-system rollout status deployment/coredns --timeout=120s
 
+echo "Deploying Cilium LB IP Pools and L2 announcement policies..."
 kubectl --context "$context" wait --for=create --for=condition=Established --timeout=120s \
     crd/ciliumloadbalancerippools.cilium.io crd/ciliuml2announcementpolicies.cilium.io
 kubectl --context "$context" apply -f "$cilium_config_dir"

@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: kind-wildcard
+  namespace: gateway-system
+spec:
+  secretName: kind-wildcard-tls
+  dnsNames:
+    - "*.kind.localhost"
+  duration: 720h
+  renewBefore: 168h
+  issuerRef:
+    name: kind-lab-ca
+    kind: ClusterIssuer
