@@ -3,6 +3,8 @@ global:
 
 configs:
   # Argo CD ConfigMap settings
+  params:
+    server.insecure: true
   cm:
     # Enable Helm chart inflation for Kustomize apps
     kustomize.buildOptions: --enable-helm
