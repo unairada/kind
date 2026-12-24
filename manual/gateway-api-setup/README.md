@@ -1,9 +1,8 @@
 # Shared HTTPS Gateway
 
-Install step 4 of the [install order](../README.md#install-order). It needs:
+> Use a separate cluster for this exercise. The [GitOps lab](../../README.md) already manages these components.
 
-- Envoy Gateway and its CRDs, installed by [up.sh](../bootstrap/up.sh) (step 1).
-- The ClusterIssuer `kind-lab-ca` from [cert-manager](../cert-manager/) (step 3).
+Install Envoy Gateway in `envoy-gateway-system` for this exercise. You also need its custom resource definitions and the [lab issuer](../cert-manager/).
 
 This step creates one Gateway for every application. It terminates HTTPS for `*.kind.localhost` with one wildcard certificate. Each application adds only an HTTPRoute for its hostname, such as `grafana.kind.localhost`.
 
@@ -28,11 +27,11 @@ flowchart LR
 
 The Gateway reads its TLS Secret from its own namespace. That is why the Certificate lives in `gateway-system`.
 
-EnvoyProxy does not route traffic. The controller reads the Gateway and the HTTPRoutes and configures Envoy. EnvoyProxy only changes how the generated Envoy Deployment and Service look. The pinned NodePort matches the [worker port mapping](../bootstrap/kind.yaml). The Gateway must keep the name `eg`, because the [Cilium configuration](../cilium-config/) selects its Service by that name.
+EnvoyProxy does not route traffic. The controller reads the Gateway and the HTTPRoutes and configures Envoy. EnvoyProxy only changes how the generated Envoy Deployment and Service look. The pinned NodePort matches the [worker port mapping](../../bootstrap/kind.yaml). The Gateway must keep the name `eg`, because the [Cilium configuration](../../bootstrap/cilium/) selects its Service by that name.
 
 ## Install
 
-From this folder, check that the current context is `kind-gitops-lab`.
+Check that your context points to the separate exercise cluster. Run the commands in this directory.
 
 ```sh
 kubectl config current-context
@@ -71,4 +70,4 @@ Expect Grafana to report `database: ok`. A browser also needs to trust the lab C
 
 ## Next
 
-Continue with [kube-prometheus-stack](../platform/kube-prometheus-stack/).
+Continue with [kube-prometheus-stack](../kube-prometheus-stack/).

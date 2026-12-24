@@ -1,11 +1,13 @@
 # Install Prometheus and Grafana by hand on Kind
 
-Start with the [two-node lab](../../README.md#start-the-cluster). Finish with nine healthy scrape targets, a test alert in Alertmanager and a Grafana dashboard. Use a fresh cluster without another Prometheus installation. This lab uses temporary storage. Replacing a Pod can lose its local history or UI changes.
+> Use a separate cluster for this exercise. The [GitOps lab](../../README.md) already manages these components.
+
+Use the [two-node topology](../../bootstrap/kind.yaml) with a working network. Check for nine healthy scrape targets, a test alert in Alertmanager and a Grafana dashboard. The commands assume a disposable cluster named `gitops-lab` without Argo CD or Prometheus. This lab uses temporary storage. Replacing a Pod can lose its local history or UI changes.
 
 Run the commands in order from the same shell at the repository root. Use Docker, kubectl, curl, jq, OpenSSL and a Unix shell. Check the context before changing anything. The TLS exercise also runs commands directly inside the two Kind containers.
 
 ```sh
-cd platform/prometheus-manual
+cd manual/prometheus-manual
 kubectl config current-context
 kubectl get nodes -o wide
 ```

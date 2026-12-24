@@ -3,7 +3,6 @@ kind: Kustomization
 namespace: argocd-system
 resources:
   - k8s-resources/namespace.yaml        # labelled kind.localhost/https=true
-  # - k8s-resources/argocd-httproute.yaml
 helmCharts:
   - name: argo-cd
     repo: https://argoproj.github.io/argo-helm

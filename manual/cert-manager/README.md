@@ -1,6 +1,6 @@
 # cert-manager and the lab CA
 
-Install step 3 of the [install order](../README.md#install-order). It needs only a running cluster.
+> Use a separate cluster for this exercise. The [GitOps lab](../../README.md) already manages these components.
 
 This step creates one certificate authority (CA) for the whole cluster. Any namespace can request a certificate from it through the ClusterIssuer `kind-lab-ca`. Your browser trusts the CA once, and then trusts every certificate that the CA signs.
 
@@ -22,7 +22,7 @@ A ClusterIssuer reads its Secret from the cert-manager namespace. That is why th
 
 ## Install
 
-From this folder, check that the current context is `kind-gitops-lab`. The install verifies the chart signature with the cert-manager [keyring](../cert-manager-keyring-2021-09-20-1020CF3C033D4F35BAE1C19E1226061C665DF13E.gpg).
+Check that your context points to the separate exercise cluster. Run the commands in this directory. The install verifies the chart signature with the cert-manager [keyring](cert-manager-keyring-2021-09-20-1020CF3C033D4F35BAE1C19E1226061C665DF13E.gpg).
 
 ```sh
 kubectl config current-context
